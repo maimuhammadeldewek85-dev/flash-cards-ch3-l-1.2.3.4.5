@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Cinematic Talking Science Cards - Grade 2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;700;900&display=swap');
+
+        :root {
+            --mint: #A8E6CF;
+            --pink: #F7B6C8;
+            --salmon: #FA9A85;
+            --navy: #0F172A;
+            --gold: #FFD978;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Outfit', sans-serif;
+            background: radial-gradient(circle at top left, #1e293b, #0f172a 60%, #020617);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Cinematic Floating Background Orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.35;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatOrb 12s infinite alternate ease-in-out;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -40px) scale(1.15); }
+        }
+
+        /* 3D Perspective Card Container */
+        .scene-3d {
+            perspective: 1400px;
+        }
+
+        .card-3d {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+        }
+
+        .card-3d.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* 3D Parallax Floating Pop-out Effect inside Card */
+        .pop-3d {
+            transform: translateZ(45px);
+            transition: transform 0.4s ease;
+        }
+        .card-3d:hover .pop-3d {
+            transform: translateZ(65px) scale(1.06);
+        }
+
+        /* Glossy Cinematic Specular Shine */
+        .card-shine {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.03) 40%, transparent 60%);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* Talking Soundwave Animation */
+        .sound-wave span {
+            display: inline-block;
+            width: 4px;
+            height: 14px;
+            margin: 0 2px;
+            background-color: #FFD978;
+            border-radius: 999px;
+            animation: waveBounce 0.6s infinite ease-in-out;
+        }
+        .sound-wave span:nth-child(2) { animation-delay: 0.15s; height: 22px; }
+        .sound-wave span:nth-child(3) { animation-delay: 0.3s; height: 18px; }
+        .sound-wave span:nth-child(4) { animation-delay: 0.45s; height: 12px; }
+
+        @keyframes waveBounce {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1.2); }
+        }
+
+        /* Gentle Levitation for 3D Subjects */
+        .levitate {
+            animation: levitateAnim 3.5s ease-in-out infinite;
+        }
+        @keyframes levitateAnim {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        /* Teacher Sprite Mapping */
+        .teacher-avatar {
+            background-image: url('Expressive Celebration Sticker Sheet_3.png');
+            background-size: 300% 200%;
+            background-repeat: no-repeat;
+        }
+        .pose-hint { background-position: 100% 0%; }
+        .pose-correct { background-position: 0% 0%; }
+        .pose-discovery { background-position: 50% 100%; }
+    </style>
+</head>
+<body class="relative selection:bg-amber-400 selection:text-slate-900">
+
+    <!-- Ambient Cinematic Lighting Orbs -->
+    <div class="bg-orb w-96 h-96 bg-emerald-400 top-[-50px] left-[-80px]"></div>
+    <div class="bg-orb w-96 h-96 bg-pink-500 bottom-[-60px] right-[-60px]" style="animation-delay: -5s;"></div>
+    <div class="bg-orb w-80 h-80 bg-sky-400 top-[40%] left-[45%]" style="animation-delay: -8s;"></div>
+
+    <!-- Top Cinematic Studio Header -->
+    <header class="relative z-30 border-b border-white/10 bg-slate-900/70 backdrop-blur-xl sticky top-0 px-4 py-3 shadow-2xl">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Host Branding -->
+            <div class="flex items-center gap-3">
+                <div id="host-avatar" class="teacher-avatar pose-hint w-12 h-12 rounded-2xl border-2 border-amber-300 shadow-lg bg-sky-100 shrink-0 transition-transform duration-300"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">3D Talking Studio</span>
+                        <span class="text-xs text-emerald-300 font-bold hidden sm:inline">Grade 2 Science • Term 1</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-black text-white tracking-tight">Mrs Mai Muhammad's Interactive Cards</h1>
+                </div>
+            </div>
+
+            <!-- Controls & Progress -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-2xl text-xs font-bold text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-star text-amber-400"></i>
+                    <span>Explored: <span id="explored-count">0</span> / <span id="total-count">10</span></span>
+                </div>
+
+                <button id="view-mode-btn" onclick="toggleViewMode()" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 px-3.5 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-2">
+                    <i id="view-mode-icon" class="fa-solid fa-clone text-sky-300"></i>
+                    <span id="view-mode-label">Focus Deck</span>
+                </button>
+
+                <button id="voice-toggle" onclick="toggleVoice()" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 px-3.5 py-2 rounded-2xl text-xs font-bold transition flex items-center gap-2">
+                    <i id="voice-icon" class="fa-solid fa-volume-high text-emerald-400"></i>
+                    <span class="hidden sm:inline" id="voice-label">Voice ON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Live Talking Subtitle Banner -->
+        <div class="bg-slate-800/80 backdrop-blur-md border border-amber-300/30 rounded-3xl p-4 mb-6 shadow-xl flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <button onclick="repeatCurrentSpeech()" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition shrink-0" title="Listen Again">
+                    <i class="fa-solid fa-Volume-high text-lg"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">Mrs Mai Says:</span>
+                        <div id="talking-waves" class="sound-wave hidden">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <p id="subtitle-text" class="text-sm sm:text-base font-bold text-white mt-0.5">
+                        "Tap any 3D card below to flip it, see it move, and hear the science lesson!"
+                    </p>
+                </div>
+            </div>
+            <button onclick="flipAllCards()" class="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2 rounded-2xl text-xs font-bold text-sky-200 transition shrink-0">
+                <i class="fa-solid fa-rotate"></i> Flip All Cards
+            </button>
+        </div>
+
+        <!-- Lesson Filter Tabs (Lessons 1 to 5 from PDF) -->
+        <div class="flex flex-wrap items-center gap-2 mb-7 justify-center" id="lesson-tabs">
+            <button onclick="filterCards('all', this)" class="tab-btn active bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-2xl text-xs sm:text-sm shadow-lg transition">
+                ✨ All Lessons (1–5)
+            </button>
+            <button onclick="filterCards('lesson1', this)" class="tab-btn bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-2xl text-xs sm:text-sm border border-white/10 transition">
+                🌱 Lesson 1: Living & Needs
+            </button>
+            <button onclick="filterCards('lesson2', this)" class="tab-btn bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-2xl text-xs sm:text-sm border border-white/10 transition">
+                🐞 Lesson 2: Environments & Minibeasts
+            </button>
+            <button onclick="filterCards('lesson3', this)" class="tab-btn bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-2xl text-xs sm:text-sm border border-white/10 transition">
+                🏞️ Lesson 3: Habitats
+            </button>
+            <button onclick="filterCards('lesson45', this)" class="tab-btn bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-2xl text-xs sm:text-sm border border-white/10 transition">
+                🐪 Lessons 4 & 5: Adaptation
+            </button>
+        </div>
+
+        <!-- 3D Cinematic Cards Grid -->
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- Cards injected dynamically by JS -->
+        </div>
+
+        <!-- Single-Card Focus Deck Mode (Hidden by Default) -->
+        <div id="focus-deck-view" class="hidden max-w-xl mx-auto">
+            <div class="flex items-center justify-between mb-4 bg-white/10 px-4 py-2.5 rounded-2xl border border-white/15">
+                <button onclick="prevFocusCard()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> Prev
+                </button>
+                <span id="focus-counter" class="text-sm font-black text-amber-300">Card 1 of 10</span>
+                <button onclick="nextFocusCard()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition flex items-center gap-2">
+                    Next <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+            <div id="focus-card-slot"></div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center py-6 text-xs text-slate-400 font-semibold border-t border-white/5 mt-8">
+        Grade 2 Science • Chapter 3: Habitats & Food Chains (Lessons 1 – 5) • Interactive 3D Learning
+    </footer>
+
+    <script>
+        /* =========================================================
+           CURRICULUM DATA: GRADE 2 SCIENCE (LESSONS 1 TO 5 ONLY)
+           ========================================================= */
+        const LESSON_CARDS = [
+            // LESSON 1
+            {
+                id: 1,
+                lesson: 'lesson1',
+                lessonBadge: 'Lesson 1 • Living Things',
+                title: 'Living Things',
+                frontSub: 'Humans, Animals & Plants',
+                gradientFront: 'from-emerald-500 via-teal-600 to-cyan-800',
+                gradientBack: 'from-slate-800 via-emerald-950 to-slate-900',
+                accentColor: 'text-emerald-300',
+                borderGlow: 'border-emerald-400/50',
+                frontSpeak: 'Living things! Humans, animals, and plants are all living things.',
+                backSpeak: 'Living things can breathe, grow, move, drink, reproduce, and eat!',
+                factTitle: 'What makes them alive?',
+                factText: 'Animals, humans, and plants are living things. They can breathe, grow, move, drink, reproduce, and eat.',
+                examples: ['👦 Humans', '🐀 Rat', '🌳 Apple Tree'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <defs>
+                            <radialGradient id="sunGlow1" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.9"/>
+                                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="treeCrown" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#4ADE80"/>
+                                <stop offset="100%" stop-color="#15803D"/>
+                            </linearGradient>
+                            <linearGradient id="ground3d" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#86EFAC"/>
+                                <stop offset="100%" stop-color="#166534"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="205" cy="40" r="45" fill="url(#sunGlow1)"/>
+                        <circle cx="205" cy="40" r="18" fill="#FDE047"/>
+                        <!-- 3D Floating Island -->
+                        <ellipse cx="130" cy="148" rx="95" ry="22" fill="#064E3B"/>
+                        <ellipse cx="130" cy="142" rx="95" ry="20" fill="url(#ground3d)"/>
+                        <!-- 3D Tree -->
+                        <rect x="82" y="88" width="16" height="52" rx="6" fill="#78350F"/>
+                        <circle cx="90" cy="70" r="34" fill="url(#treeCrown)"/>
+                        <circle cx="72" cy="80" r="22" fill="#22C55E"/>
+                        <circle cx="108" cy="80" r="22" fill="#16A34A"/>
+                        <circle cx="80" cy="64" r="5" fill="#EF4444"/>
+                        <circle cx="102" cy="72" r="5" fill="#EF4444"/>
+                        <circle cx="90" cy="84" r="5" fill="#EF4444"/>
+                        <!-- Cute 3D Bunny/Rat -->
+                        <ellipse cx="165" cy="130" rx="22" ry="14" fill="#E2E8F0"/>
+                        <circle cx="182" cy="122" r="11" fill="#F8FAFC"/>
+                        <ellipse cx="179" cy="106" rx="4" ry="11" fill="#F8FAFC"/>
+                        <ellipse cx="185" cy="107" rx="4" ry="11" fill="#CBD5E1"/>
+                        <circle cx="186" cy="120" r="2" fill="#0F172A"/>
+                        <circle cx="192" cy="123" r="2.5" fill="#F43F5E"/>
+                    </svg>`
+            },
+            {
+                id: 2,
+                lesson: 'lesson1',
+                lessonBadge: 'Lesson 1 • Non-Living',
+                title: 'Non-Living Things',
+                frontSub: 'Objects That Do Not Grow',
+                gradientFront: 'from-rose-500 via-pink-600 to-purple-800',
+                gradientBack: 'from-slate-800 via-rose-950 to-slate-900',
+                accentColor: 'text-pink-300',
+                borderGlow: 'border-pink-400/50',
+                frontSpeak: 'Non-living things! A toy car, a red cap, and an umbrella are non-living things.',
+                backSpeak: 'Non-living things cannot breathe, grow, move on their own, drink, reproduce, or eat.',
+                factTitle: 'How do we know?',
+                factText: 'Non-living things cannot breathe, grow, eat, drink, or have babies. They stay the same unless we move them.',
+                examples: ['🚗 Red Car', '🧢 Red Cap', '☂️ Umbrella'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <defs>
+                            <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#FB7185"/>
+                                <stop offset="100%" stop-color="#BE123C"/>
+                            </linearGradient>
+                            <linearGradient id="umbGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#FACC15"/>
+                                <stop offset="50%" stop-color="#38BDF8"/>
+                                <stop offset="100%" stop-color="#A855F7"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- 3D Umbrella -->
+                        <path d="M155 75 Q195 25 235 75 Z" fill="url(#umbGrad)"/>
+                        <path d="M195 75 L195 112 Q195 122 185 120" stroke="#F8FAFC" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <!-- 3D Toy Car -->
+                        <rect x="42" y="102" width="96" height="32" rx="14" fill="url(#carBody)"/>
+                        <path d="M60 102 L72 78 L112 78 L124 102 Z" fill="#FDA4AF"/>
+                        <circle cx="66" cy="134" r="14" fill="#1E293B"/>
+                        <circle cx="66" cy="134" r="6" fill="#CBD5E1"/>
+                        <circle cx="114" cy="134" r="14" fill="#1E293B"/>
+                        <circle cx="114" cy="134" r="6" fill="#CBD5E1"/>
+                        <!-- 3D Red Cap -->
+                        <path d="M135 135 A24 22 0 0 1 183 135 Z" fill="#EF4444"/>
+                        <ellipse cx="176" cy="135" rx="18" ry="5" fill="#B91C1C"/>
+                    </svg>`
+            },
+            {
+                id: 3,
+                lesson: 'lesson1',
+                lessonBadge: 'Lesson 1 • Basic Needs',
+                title: '4 Basic Needs of Animals',
+                frontSub: 'Food, Water, Air & Shelter',
+                gradientFront: 'from-amber-400 via-orange-500 to-red-700',
+                gradientBack: 'from-slate-800 via-amber-950 to-slate-900',
+                accentColor: 'text-amber-300',
+                borderGlow: 'border-amber-400/50',
+                frontSpeak: 'Every animal has four basic needs to stay alive: Food, Water, Air, and Shelter!',
+                backSpeak: 'Animals need food to eat, water to drink, air to breathe, and a safe shelter to live in. Most plants also need sunlight!',
+                factTitle: 'Survival Essentials',
+                factText: 'Animals and plants need water, food, and shelter. Animals also need air, and most plants need sunlight to make food.',
+                examples: ['🥕 Food', '💧 Water', '💨 Air', '🛖 Shelter'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <!-- 4 Glowing 3D Orbs -->
+                        <g transform="translate(65,52)">
+                            <circle r="30" fill="#FFF7ED" stroke="#F97316" stroke-width="4"/>
+                            <text y="6" text-anchor="middle" font-size="24">🥕</text>
+                            <text y="43" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">FOOD</text>
+                        </g>
+                        <g transform="translate(195,52)">
+                            <circle r="30" fill="#EFF6FF" stroke="#3B82F6" stroke-width="4"/>
+                            <text y="6" text-anchor="middle" font-size="24">💧</text>
+                            <text y="43" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">WATER</text>
+                        </g>
+                        <g transform="translate(65,130)">
+                            <circle r="30" fill="#F0FDF4" stroke="#10B981" stroke-width="4"/>
+                            <text y="6" text-anchor="middle" font-size="24">💨</text>
+                            <text y="43" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">AIR</text>
+                        </g>
+                        <g transform="translate(195,130)">
+                            <circle r="30" fill="#FEF2F2" stroke="#EF4444" stroke-width="4"/>
+                            <text y="6" text-anchor="middle" font-size="24">🛖</text>
+                            <text y="43" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">SHELTER</text>
+                        </g>
+                        <text x="130" y="96" text-anchor="middle" font-size="34">🐇</text>
+                    </svg>`
+            },
+            // LESSON 2
+            {
+                id: 4,
+                lesson: 'lesson2',
+                lessonBadge: 'Lesson 2 • Environments',
+                title: 'World Environments',
+                frontSub: 'Dry, Wet, Cold & Warm Places',
+                gradientFront: 'from-sky-400 via-blue-600 to-indigo-900',
+                gradientBack: 'from-slate-800 via-sky-950 to-slate-900',
+                accentColor: 'text-sky-300',
+                borderGlow: 'border-sky-400/50',
+                frontSpeak: 'Different animals and plants live in different environments around the world!',
+                backSpeak: 'There are many different types of environments in the world. Some are very dry, others are very wet, very cold, or very warm.',
+                factTitle: 'Earth\'s Climates',
+                factText: 'Different animals and plants live in different places. Some environments are very dry, wet, cold, or warm.',
+                examples: ['🌵 Very Dry', '🌊 Very Wet', '❄️ Very Cold', '☀️ Very Warm'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <defs>
+                            <radialGradient id="planetOcean" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#38BDF8"/>
+                                <stop offset="100%" stop-color="#1E3A8A"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- 3D Globe -->
+                        <circle cx="130" cy="90" r="64" fill="url(#planetOcean)"/>
+                        <path d="M90 60 Q115 50 125 75 Q110 95 88 85 Z" fill="#4ADE80"/>
+                        <path d="M140 85 Q170 75 178 105 Q155 125 135 110 Z" fill="#FACC15"/>
+                        <path d="M105 32 Q130 24 155 32 Q130 42 105 32 Z" fill="#F8FAFC"/>
+                        <text x="52" y="55" font-size="24">❄️</text>
+                        <text x="192" y="55" font-size="24">☀️</text>
+                        <text x="50" y="140" font-size="24">🌊</text>
+                        <text x="190" y="140" font-size="24">🌵</text>
+                    </svg>`
+            },
+            {
+                id: 5,
+                lesson: 'lesson2',
+                lessonBadge: 'Lesson 2 • Minibeasts',
+                title: 'Minibeasts',
+                frontSub: 'Tiny Amazing Creatures',
+                gradientFront: 'from-lime-400 via-emerald-600 to-teal-900',
+                gradientBack: 'from-slate-800 via-lime-950 to-slate-900',
+                accentColor: 'text-lime-300',
+                borderGlow: 'border-lime-400/50',
+                frontSpeak: 'Minibeasts! Small animals such as insects, snails, and worms are called minibeasts.',
+                backSpeak: 'Small animals, such as ants, bees, spiders, snails, and earthworms, are called minibeasts!',
+                factTitle: 'What are Minibeasts?',
+                factText: 'Small animals, such as insects, snails, worms, and spiders, can be called "minibeasts."',
+                examples: ['🐌 Snail', '🐜 Ant', '🪱 Worm', '🕷️ Spider'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <ellipse cx="130" cy="145" rx="90" ry="18" fill="#365314"/>
+                        <!-- 3D Leaf Platform -->
+                        <path d="M55 125 Q130 85 205 125 Q130 155 55 125 Z" fill="#84CC16"/>
+                        <!-- Cute 3D Ladybug / Minibeast -->
+                        <circle cx="130" cy="102" r="28" fill="#EF4444"/>
+                        <path d="M130 74 L130 130" stroke="#0F172A" stroke-width="3"/>
+                        <circle cx="118" cy="95" r="4" fill="#0F172A"/>
+                        <circle cx="142" cy="95" r="4" fill="#0F172A"/>
+                        <circle cx="116" cy="112" r="4" fill="#0F172A"/>
+                        <circle cx="144" cy="112" r="4" fill="#0F172A"/>
+                        <circle cx="130" cy="74" r="12" fill="#1E293B"/>
+                        <circle cx="126" cy="71" r="2.5" fill="#FFF"/>
+                        <circle cx="134" cy="71" r="2.5" fill="#FFF"/>
+                        <text x="68" y="88" font-size="26">🐌</text>
+                        <text x="174" y="88" font-size="26">🐝</text>
+                    </svg>`
+            },
+            // LESSON 3
+            {
+                id: 6,
+                lesson: 'lesson3',
+                lessonBadge: 'Lesson 3 • Large Habitats',
+                title: 'What is a Habitat?',
+                frontSub: 'Lakes, Oceans & Grasslands',
+                gradientFront: 'from-cyan-500 via-teal-600 to-emerald-800',
+                gradientBack: 'from-slate-800 via-cyan-950 to-slate-900',
+                accentColor: 'text-cyan-300',
+                borderGlow: 'border-cyan-400/50',
+                frontSpeak: 'A habitat is the natural place where a plant or animal lives!',
+                backSpeak: 'Environments give water, air, and food to living things. Large habitats include lakes, oceans, and grasslands.',
+                factTitle: 'Nature\'s Homes',
+                factText: 'The place a plant or animal lives is called its habitat. Large habitats include lakes and grasslands.',
+                examples: ['🏞️ Lakes', '🌾 Grasslands', '🌊 Oceans'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <!-- 3D Lake & Grassland Diorama -->
+                        <rect x="35" y="45" width="190" height="105" rx="26" fill="#0284C7"/>
+                        <path d="M35 105 Q95 85 150 110 T225 100 L225 150 L35 150 Z" fill="#22C55E"/>
+                        <ellipse cx="115" cy="128" rx="58" ry="16" fill="#38BDF8"/>
+                        <text x="102" y="132" font-size="20">🦆</text>
+                        <text x="172" y="102" font-size="28">🦌</text>
+                        <text x="55" y="95" font-size="26">🌲</text>
+                    </svg>`
+            },
+            {
+                id: 7,
+                lesson: 'lesson3',
+                lessonBadge: 'Lesson 3 • Microhabitats',
+                title: 'Microhabitats',
+                frontSub: 'Tiny Homes Under Stones',
+                gradientFront: 'from-amber-500 via-stone-600 to-slate-800',
+                gradientBack: 'from-slate-800 via-stone-900 to-slate-900',
+                accentColor: 'text-amber-300',
+                borderGlow: 'border-amber-400/50',
+                frontSpeak: 'Microhabitats! Small habitats, like under a stone or a fallen log, are homes for tiny insects.',
+                backSpeak: 'Habitats can be different sizes. A small habitat is called a microhabitat, such as where insects live under stones.',
+                factTitle: 'Small & Cozy Homes',
+                factText: 'Small habitats are called microhabitats—for example, dark damp spaces under stones where insects live.',
+                examples: ['🪨 Under Stones', '🪵 Under Logs', '🍂 In Leaf Litter'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <ellipse cx="130" cy="145" rx="92" ry="18" fill="#451A03"/>
+                        <!-- 3D Rock Shelter -->
+                        <path d="M62 135 Q70 65 135 65 Q195 65 202 135 Z" fill="#64748B"/>
+                        <path d="M88 135 Q96 95 135 95 Q172 95 178 135 Z" fill="#1E293B"/>
+                        <text x="115" y="128" font-size="24">🐜</text>
+                        <text x="142" y="128" font-size="22">🪱</text>
+                        <text x="58" y="138" font-size="22">🌿</text>
+                        <text x="188" y="138" font-size="22">🌿</text>
+                    </svg>`
+            },
+            // LESSONS 4 & 5: ADAPTATION
+            {
+                id: 8,
+                lesson: 'lesson45',
+                lessonBadge: 'Lesson 4 • Adaptation',
+                title: 'Fish Underwater Adaptation',
+                frontSub: 'Gills, Fins & Streamlined Body',
+                gradientFront: 'from-blue-500 via-cyan-600 to-teal-900',
+                gradientBack: 'from-slate-800 via-blue-950 to-slate-900',
+                accentColor: 'text-cyan-300',
+                borderGlow: 'border-cyan-400/50',
+                frontSpeak: 'When animals fit well in their habitat, we say they have adapted! Look at how a fish lives underwater.',
+                backSpeak: 'A fish has gills to breathe underwater, fins to swim and steer, and a streamlined body to move smoothly through water!',
+                factTitle: 'Built for Water',
+                factText: 'Fish have gills to breathe oxygen under water, fins to swim, and a streamlined body.',
+                examples: ['🫧 Gills to Breathe', '🏊 Fins to Swim', '⚡ Streamlined Body'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <defs>
+                            <linearGradient id="fishGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#38BDF8"/>
+                                <stop offset="50%" stop-color="#FACC15"/>
+                                <stop offset="100%" stop-color="#F97316"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Water Bubbles -->
+                        <circle cx="205" cy="55" r="7" fill="#BAE6FD" opacity="0.7"/>
+                        <circle cx="218" cy="38" r="5" fill="#BAE6FD" opacity="0.6"/>
+                        <circle cx="195" cy="35" r="4" fill="#BAE6FD" opacity="0.8"/>
+                        <!-- 3D Fish -->
+                        <path d="M55 95 L28 68 L35 95 L28 122 Z" fill="#F97316"/>
+                        <path d="M105 62 L130 42 L145 64 Z" fill="#FACC15"/>
+                        <ellipse cx="130" cy="95" rx="72" ry="34" fill="url(#fishGrad)"/>
+                        <path d="M162 76 Q152 95 162 114" stroke="#0F172A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <circle cx="178" cy="86" r="6" fill="#FFFFFF"/>
+                        <circle cx="180" cy="86" r="3" fill="#0F172A"/>
+                    </svg>`
+            },
+            {
+                id: 9,
+                lesson: 'lesson45',
+                lessonBadge: 'Lesson 5 • Desert Adaptation',
+                title: 'Camel Desert Adaptation',
+                frontSub: 'Ship of the Hot Desert',
+                gradientFront: 'from-amber-500 via-yellow-600 to-orange-900',
+                gradientBack: 'from-slate-800 via-amber-950 to-slate-900',
+                accentColor: 'text-amber-300',
+                borderGlow: 'border-amber-400/50',
+                frontSpeak: 'Camels live in the hot, sandy desert! Their bodies have amazing features to survive.',
+                backSpeak: 'Camels have long eyelashes and closing nostrils to keep sand out, a hump to store fat, padded feet for hot sand, and a tough mouth for spiky plants!',
+                factTitle: 'Desert Superpowers',
+                factText: 'Camels have long eyelashes, closing nostrils, a hump to store fat, flat padded feet, fur against sunburn, and a leathery mouth.',
+                examples: ['🐪 Fat-Storing Hump', '👁️ Long Eyelashes', '🦶 Flat Padded Feet'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <!-- Desert Sun & Dunes -->
+                        <circle cx="205" cy="42" r="22" fill="#FDE047"/>
+                        <path d="M25 148 Q95 115 165 145 T240 135 L240 165 L25 165 Z" fill="#F59E0B"/>
+                        <text x="125" y="132" text-anchor="middle" font-size="88">🐪</text>
+                        <text x="55" y="136" font-size="30">🌵</text>
+                    </svg>`
+            },
+            {
+                id: 10,
+                lesson: 'lesson45',
+                lessonBadge: 'Lesson 5 • Arctic Adaptation',
+                title: 'Polar Bear Arctic Adaptation',
+                frontSub: 'Living in the Cold Icy Arctic',
+                gradientFront: 'from-indigo-400 via-sky-600 to-slate-900',
+                gradientBack: 'from-slate-800 via-indigo-950 to-slate-900',
+                accentColor: 'text-sky-200',
+                borderGlow: 'border-sky-300/50',
+                frontSpeak: 'Polar bears live in the freezing, icy Arctic! Let us see how they stay warm.',
+                backSpeak: 'Polar bears have thick fur to keep warm, white fur to hide in the snow, sharp teeth, and big claws for walking on ice!',
+                factTitle: 'Arctic Survival',
+                factText: 'Polar bears live in the cold Arctic. They have thick white fur to stay warm and blend into the snow, plus big claws and sharp teeth.',
+                examples: ['❄️ Thick Warm Fur', '🤍 Snow Camouflage', '🐾 Big Claws'],
+                render3DArt: () => `
+                    <svg viewBox="0 0 260 180" class="w-full h-44 drop-shadow-[0_18px_20px_rgba(0,0,0,0.45)] levitate">
+                        <!-- Floating Iceberg -->
+                        <polygon points="45,130 215,130 195,162 65,162" fill="#BAE6FD"/>
+                        <ellipse cx="130" cy="130" rx="85" ry="14" fill="#F8FAFC"/>
+                        <text x="130" y="122" text-anchor="middle" font-size="84">🐻‍❄️</text>
+                        <text x="58" y="55" font-size="20">❄️</text>
+                        <text x="200" y="65" font-size="22">❄️</text>
+                    </svg>`
+            }
+        ];
+
+        /* =========================================================
+           STATE, SPEECH & 3D TILT INTERACTION ENGINE
+           ========================================================= */
+        let voiceEnabled = true;
+        let currentSpeechText = "Tap any 3D card below to flip it, see it move, and hear the science lesson!";
+        let isFocusMode = false;
+        let currentFilter = 'all';
+        let focusIndex = 0;
+        const exploredSet = new Set();
+
+        function toggleViewMode() {
+            isFocusMode = !isFocusMode;
+            const grid = document.getElementById('cards-grid');
+            const focusView = document.getElementById('focus-deck-view');
+            const label = document.getElementById('view-mode-label');
+            const icon = document.getElementById('view-mode-icon');
+
+            if (isFocusMode) {
+                grid.classList.add('hidden');
+                focusView.classList.remove('hidden');
+                label.innerText = 'Grid View';
+                icon.className = 'fa-solid fa-grip text-sky-300';
+                focusIndex = 0;
+                renderFocusCard();
+            } else {
+                focusView.classList.add('hidden');
+                grid.classList.remove('hidden');
+                label.innerText = 'Focus Deck';
+                icon.className = 'fa-solid fa-clone text-sky-300';
+                renderCards(currentFilter);
+            }
+            playPopChime();
+        }
+
+        function prevFocusCard() {
+            const list = getFilteredCards();
+            focusIndex = (focusIndex - 1 + list.length) % list.length;
+            playPopChime();
+            renderFocusCard();
+        }
+
+        function nextFocusCard() {
+            const list = getFilteredCards();
+            focusIndex = (focusIndex + 1) % list.length;
+            playPopChime();
+            renderFocusCard();
+        }
+
+        function getFilteredCards() {
+            return currentFilter === 'all'
+                ? LESSON_CARDS
+                : LESSON_CARDS.filter(c => c.lesson === currentFilter);
+        }
+
+        function createCardElement(card, prefix = '') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'scene-3d';
+            const domId = `${prefix}card-${card.id}`;
+            const badgeId = `${prefix}star-badge-${card.id}`;
+            const isExplored = exploredSet.has(card.id);
+
+            wrapper.innerHTML = `
+                <div id="${domId}" class="card-3d" onclick="handleCardClick(${card.id}, '${prefix}')">
+                    <!-- FRONT FACE -->
+                    <div class="card-face bg-gradient-to-br ${card.gradientFront} border-2 ${card.borderGlow} p-5">
+                        <div class="card-shine"></div>
+
+                        <!-- Top Badge Row -->
+                        <div class="flex items-center justify-between z-10">
+                            <span class="bg-slate-950/50 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1 rounded-full border border-white/15">
+                                ${card.lessonBadge}
+                            </span>
+                            <span id="${badgeId}" class="w-8 h-8 rounded-full ${isExplored ? 'bg-amber-400 text-slate-950' : 'bg-white/15 text-white/60'} flex items-center justify-center text-xs shadow-md transition">
+                                <i class="fa-solid fa-star"></i>
+                            </span>
+                        </div>
+
+                        <!-- 3D Pop-out Visual Stage -->
+                        <div class="pop-3d my-auto flex items-center justify-center z-10">
+                            ${card.render3DArt()}
+                        </div>
+
+                        <!-- Front Title & Speak Button -->
+                        <div class="z-10 bg-slate-950/45 backdrop-blur-md p-3.5 rounded-2xl border border-white/15 flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-lg font-black text-white leading-tight">${card.title}</h3>
+                                <p class="text-xs font-semibold text-white/80">${card.frontSub}</p>
+                            </div>
+                            <button onclick="event.stopPropagation(); speakCardFront(${card.id})" class="w-10 h-10 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 flex items-center justify-center shadow-lg transition shrink-0" title="Listen">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- BACK FACE -->
+                    <div class="card-face card-back bg-gradient-to-br ${card.gradientBack} border-2 ${card.borderGlow} p-5">
+                        <div class="card-shine"></div>
+
+                        <div class="flex items-center justify-between z-10">
+                            <span class="text-xs font-black uppercase tracking-wider ${card.accentColor}">
+                                <i class="fa-solid fa-lightbulb mr-1"></i> ${card.factTitle}
+                            </span>
+                            <span class="text-[11px] bg-white/10 px-2.5 py-1 rounded-full font-bold text-slate-300">
+                                Tap to Flip Back
+                            </span>
+                        </div>
+
+                        <div class="my-auto z-10 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15">
+                            <p class="text-sm sm:text-base font-bold text-white leading-relaxed">
+                                ${card.factText}
+                            </p>
+                        </div>
+
+                        <!-- Key Examples Chips -->
+                        <div class="z-10">
+                            <div class="flex flex-wrap gap-1.5 mb-3">
+                                ${card.examples.map(ex => `<span class="bg-slate-950/60 border border-white/15 text-xs font-extrabold px-2.5 py-1 rounded-xl text-amber-200">${ex}</span>`).join('')}
+                            </div>
+                            <button onclick="event.stopPropagation(); speakCardBack(${card.id})" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-2 hover:brightness-105 transition">
+                                <i class="fa-solid fa-volume-high"></i> Listen to Explanation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const cardEl = wrapper.querySelector('.card-3d');
+            wrapper.addEventListener('mousemove', (e) => {
+                if (cardEl.classList.contains('is-flipped')) return;
+                const rect = wrapper.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                cardEl.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+            });
+            wrapper.addEventListener('mouseleave', () => {
+                if (!cardEl.classList.contains('is-flipped')) {
+                    cardEl.style.transform = '';
+                }
+            });
+
+            return wrapper;
+        }
+
+        function renderFocusCard() {
+            const list = getFilteredCards();
+            if (!list.length) return;
+            const card = list[focusIndex % list.length];
+            document.getElementById('focus-counter').innerText = `Card ${focusIndex + 1} of ${list.length}`;
+            const slot = document.getElementById('focus-card-slot');
+            slot.innerHTML = '';
+            slot.appendChild(createCardElement(card, 'focus-'));
+            speakCardFront(card.id);
+        }
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById('voice-icon');
+            const label = document.getElementById('voice-label');
+            if (voiceEnabled) {
+                icon.className = "fa-solid fa-volume-high text-emerald-400";
+                label.innerText = "Voice ON";
+                speakLine(currentSpeechText);
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-rose-400";
+                label.innerText = "Muted";
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                document.getElementById('talking-waves').classList.add('hidden');
+            }
+        }
+
+        function repeatCurrentSpeech() {
+            speakLine(currentSpeechText);
+        }
+
+        function speakLine(text, pose = 'hint') {
+            currentSpeechText = text;
+            document.getElementById('subtitle-text').innerText = `"${text}"`;
+
+            // Update Teacher Avatar Pose
+            const avatar = document.getElementById('host-avatar');
+            avatar.className = `teacher-avatar pose-${pose} w-12 h-12 rounded-2xl border-2 border-amber-300 shadow-lg bg-sky-100 shrink-0 scale-110 transition-transform duration-300`;
+            setTimeout(() => avatar.classList.remove('scale-110'), 400);
+
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.94;
+            utterance.pitch = 1.15;
+
+            const waves = document.getElementById('talking-waves');
+            utterance.onstart = () => waves.classList.remove('hidden');
+            utterance.onend = () => waves.classList.add('hidden');
+            utterance.onerror = () => waves.classList.add('hidden');
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function playPopChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.16);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.16);
+            } catch (e) {}
+        }
+
+        function renderCards(filter = 'all') {
+            currentFilter = filter;
+            const grid = document.getElementById('cards-grid');
+            grid.innerHTML = '';
+
+            const filtered = getFilteredCards();
+            document.getElementById('total-count').innerText = LESSON_CARDS.length;
+
+            filtered.forEach(card => {
+                grid.appendChild(createCardElement(card, ''));
+            });
+
+            if (isFocusMode) {
+                focusIndex = 0;
+                renderFocusCard();
+            }
+        }
+
+        function handleCardClick(id, prefix = '') {
+            const cardEl = document.getElementById(`${prefix}card-${id}`);
+            const data = LESSON_CARDS.find(c => c.id === id);
+            if (!cardEl || !data) return;
+
+            cardEl.style.transform = '';
+            const willFlipToBack = !cardEl.classList.contains('is-flipped');
+            cardEl.classList.toggle('is-flipped');
+            playPopChime();
+
+            if (willFlipToBack) {
+                speakLine(data.backSpeak, 'discovery');
+                if (!exploredSet.has(id)) {
+                    exploredSet.add(id);
+                    document.getElementById('explored-count').innerText = exploredSet.size;
+                    ['', 'focus-'].forEach(p => {
+                        const badge = document.getElementById(`${p}star-badge-${id}`);
+                        if (badge) {
+                            badge.className = 'w-8 h-8 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs shadow-md scale-125 transition';
+                        }
+                    });
+                    if (exploredSet.size === LESSON_CARDS.length && typeof confetti === 'function') {
+                        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+                        speakLine("Amazing job superstar! You explored all 3D science lesson cards!", 'correct');
+                    }
+                }
+            } else {
+                speakLine(data.frontSpeak, 'hint');
+            }
+        }
+
+        function speakCardFront(id) {
+            const data = LESSON_CARDS.find(c => c.id === id);
+            if (data) speakLine(data.frontSpeak, 'hint');
+        }
+
+        function speakCardBack(id) {
+            const data = LESSON_CARDS.find(c => c.id === id);
+            if (data) speakLine(data.backSpeak, 'discovery');
+        }
+
+        function filterCards(lessonKey, btnEl) {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.className = "tab-btn bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-2xl text-xs sm:text-sm border border-white/10 transition";
+            });
+            btnEl.className = "tab-btn active bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-2xl text-xs sm:text-sm shadow-lg transition";
+            playPopChime();
+            renderCards(lessonKey);
+        }
+
+        function flipAllCards() {
+            const cards = document.querySelectorAll('.card-3d');
+            const anyUnflipped = Array.from(cards).some(c => !c.classList.contains('is-flipped'));
+            cards.forEach(c => {
+                c.style.transform = '';
+                if (anyUnflipped) c.classList.add('is-flipped');
+                else c.classList.remove('is-flipped');
+            });
+            playPopChime();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isFocusMode) return;
+            if (e.key === 'ArrowRight') nextFocusCard();
+            if (e.key === 'ArrowLeft') prevFocusCard();
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                const list = getFilteredCards();
+                if (list[focusIndex]) handleCardClick(list[focusIndex].id, 'focus-');
+            }
+        });
+
+        window.onload = () => {
+            renderCards('all');
+        };
+    </script>
+</body>
+</html>
